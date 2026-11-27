@@ -1,0 +1,9 @@
+venv/
+__pycache__/
+*.pyc
+.env
+models/*.joblib
+models/*.png
+models/*.md
+ingest_log.txt
+ingest_err.txt

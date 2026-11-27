@@ -17,7 +17,7 @@ A sports prediction application that ingests historical football match data, tra
 
 1. **Clone the repo**
    ```bash
-   git clone https://github.com/YOUR_USERNAME/YOUR_REPO_NAME.git
+   git clone https://github.com/ShockerTech/football-prediction-app.git
    cd YOUR_REPO_NAME
 
 

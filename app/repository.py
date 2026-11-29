@@ -40,10 +40,10 @@ where provider = $1 and provider_match_id = $2
 class MatchRepository:
     def __init__(self, pool: asyncpg.Pool) -> None:
         self._pool = pool
-        
+
     @property
     def pool(self) -> asyncpg.Pool:
-        return self._pool    
+        return self._pool
 
     @classmethod
     async def connect(cls, dsn: str) -> "MatchRepository":
@@ -167,6 +167,12 @@ def _row_to_match(r: asyncpg.Record) -> Match:
             home=r["odds_home"], draw=r["odds_draw"], away=r["odds_away"],
             bookmaker=r["odds_bookmaker"], updated_at=r["odds_updated_at"],
         )
+    odds_open = None
+    if r["odds_open_home"] is not None:
+        odds_open = Odds1X2(
+            home=r["odds_open_home"], draw=r["odds_open_draw"], away=r["odds_open_away"],
+            bookmaker="Bet365 opening", updated_at=None,
+        )
     return Match(
         provider=r["provider"], provider_match_id=r["provider_match_id"],
         league=League(r["league"]), season=r["season"], kickoff_at=r["kickoff_at"],
@@ -174,4 +180,5 @@ def _row_to_match(r: asyncpg.Record) -> Match:
         home_team_provider_id=r["home_team_provider_id"],
         away_team_provider_id=r["away_team_provider_id"],
         home_goals=r["home_goals"], away_goals=r["away_goals"], odds=odds,
+        odds_open=odds_open,
     )

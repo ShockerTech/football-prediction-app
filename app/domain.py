@@ -45,6 +45,7 @@ class Match(BaseModel):
     home_goals: int | None = None
     away_goals: int | None = None
     odds: Odds1X2 | None = None
+    odds_open: Odds1X2 | None = None
 
 
 def season_for(d: date) -> int:

@@ -1,0 +1,39 @@
+name: daily-pipeline
+
+on:
+  schedule:
+    - cron: "15 6 * * *"    # morning: fixtures + odds for today/tomorrow
+    - cron: "30 15 * * *"   # afternoon: refresh odds before evening kickoffs
+  workflow_dispatch:
+
+concurrency:
+  group: daily-pipeline
+  cancel-in-progress: false
+
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    env:
+      # Use the Supabase *pooler* connection string: GitHub runners have no IPv6.
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+      GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install -r requirements.txt
+
+      - name: Sync upcoming fixtures and odds
+        run: python -m app.cli upcoming --days 7
+
+      - name: Detect value bets and write analyses
+        if: ${{ !cancelled() }}
+        run: python -m app.value.cli run --days 2
+
+      - name: Ping the API (keeps the Space awake)
+        if: ${{ !cancelled() && vars.API_URL != '' }}
+        run: curl -fsS --retry 3 --retry-delay 10 --max-time 90 "${{ vars.API_URL }}/health" || true

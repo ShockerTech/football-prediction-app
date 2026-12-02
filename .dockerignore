@@ -1,0 +1,11 @@
+.git
+.github
+.env
+.env.*
+frontend
+tests
+models
+sql
+deploy
+**/__pycache__
+*.pyc
